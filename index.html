@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fast and Fabulous | Real-time Translator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0a0a0a;
+      --panel-bg: #121212;
+      --text-color: #e5e5e5;
+      --text-muted: #a3a3a3;
+      --accent-color: #ff2800;
+      /* Ferrari Red */
+      --accent-hover: #cc2000;
+      --border-color: #262626;
+      --glass-bg: rgba(20, 20, 20, 0.8);
+      --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      padding: 1.5rem 2rem;
+      background-color: var(--bg-color);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      background: linear-gradient(to right, #fff, #aaa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      /* Fallback */
+    }
+
+    .subtitle {
+      font-size: 0.75rem;
+      color: var(--accent-color);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .credits {
+      text-align: right;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .credits a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .credits a:hover {
+      color: var(--accent-color);
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      /* Slight gap for border effect */
+      background-color: var(--border-color);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .panel {
+      background-color: var(--panel-bg);
+      padding: 2rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 200px;
+      /* Space for controls */
+      scroll-behavior: smooth;
+    }
+
+    .panel h2 {
+      font-size: 0.75rem;
+      color: var(--accent-color);
+      margin-top: 0;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      position: sticky;
+      top: 0;
+      background: var(--panel-bg);
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .panel h2::before {
+      content: '';
+      display: block;
+      width: 8px;
+      height: 8px;
+      background-color: var(--accent-color);
+      border-radius: 50%;
+    }
+
+    .content {
+      font-size: 1.25rem;
+      /* Larger, more readable text */
+      line-height: 1.6;
+      white-space: pre-wrap;
+      font-weight: 300;
+    }
+
+    .message {
+      margin-bottom: 1.5rem;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .english {
+      color: #fff;
+    }
+
+    .spanish {
+      color: #888;
+      font-size: 0.9em;
+      margin-top: 0.25rem;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Controls */
+    .controls {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 1rem 1.5rem;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      z-index: 100;
+      transition: all 0.3s ease;
+    }
+
+    .controls:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .input-group label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    input[type="password"] {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 8px;
+      width: 180px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      transition: all 0.2s;
+    }
+
+    input[type="password"]:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .checkbox-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      cursor: pointer;
+      padding: 0 0.5rem;
+    }
+
+    .checkbox-wrapper input {
+      accent-color: var(--accent-color);
+      width: 16px;
+      height: 16px;
+    }
+
+    button {
+      background-color: var(--accent-color);
+      color: white;
+      border: none;
+      padding: 0.75rem 2rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(255, 40, 0, 0.3);
+    }
+
+    button:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(255, 40, 0, 0.4);
+    }
+
+    button:disabled {
+      background-color: #333;
+      color: #666;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    button.stop {
+      background-color: transparent;
+      border: 1px solid #ef4444;
+      color: #ef4444;
+      box-shadow: none;
+    }
+
+    button.stop:hover {
+      background-color: rgba(239, 68, 68, 0.1);
+      transform: translateY(-2px);
+    }
+
+    button.stop:disabled {
+      border-color: #333;
+      color: #333;
+      background: transparent;
+    }
+
+    /* Volume Meter */
+    #volume-meter {
+      width: 4px;
+      height: 40px;
+      background: #333;
+      border-radius: 2px;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    #volume-level {
+      width: 100%;
+      height: 0%;
+      background: var(--accent-color);
+      transition: height 0.1s;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-color);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #444;
+    }
+
+    /* Debug Panel (Hidden by default, toggleable?) */
+    #debug-panel {
+      background: rgba(0, 0, 0, 0.9) !important;
+      border-top: 1px solid var(--border-color);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">
+      <h1>Fast and Fabulous</h1>
+      <div class="subtitle">Real-time Audio Transcriptor & Translator</div>
+    </div>
+    <div class="credits">
+      <div>For the community by <strong>Bernat Sanromà</strong></div>
+      <a href="mailto:hola@bernatsanroma.net">hola@bernatsanroma.net</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="panel">
+      <h2><span id="status-indicator"></span> English Transcription</h2>
+      <div id="english-output" class="content"></div>
+    </div>
+    <div class="panel">
+      <h2>Spanish Translation</h2>
+      <div id="spanish-output" class="content"></div>
+    </div>
+  </main>
+
+  <div class="controls">
+    <div class="input-group">
+      <label for="api-key">OpenAI API Key (Optional)</label>
+      <input type="password" id="api-key" placeholder="sk-...">
+    </div>
+
+    <div class="checkbox-wrapper">
+      <input type="checkbox" id="translate-toggle" checked>
+      <label for="translate-toggle">Translate</label>
+    </div>
+
+    <div id="volume-meter">
+      <div id="volume-level"></div>
+    </div>
+
+    <button id="start-btn">Start Engine</button>
+    <button id="stop-btn" class="stop" disabled>Stop</button>
+
+    <div id="status" style="display:none;">Ready</div> <!-- Hidden status for logic, visual is elsewhere -->
+  </div>
+
+  <div id="debug-panel"
+    style="position: fixed; bottom: 0; left: 0; width: 100%; height: 150px; background: rgba(0,0,0,0.8); color: #00ff00; font-family: monospace; font-size: 12px; overflow-y: auto; padding: 10px; box-sizing: border-box; pointer-events: none; z-index: 1000; display: none;">
+    <!-- Hidden by default for Pro look -->
+    <div style="display: flex; justify-content: space-between; pointer-events: auto;">
+      <span>Debug Logs:</span>
+      <div style="display: flex; gap: 5px;">
+        <button id="play-debug-btn" disabled
+          style="background: #333; color: white; border: 1px solid #555; padding: 2px 5px; font-size: 10px; cursor: pointer; box-shadow: none;">Play
+          Last Chunk</button>
+        <button id="copy-logs-btn"
+          style="background: #333; color: white; border: 1px solid #555; padding: 2px 5px; font-size: 10px; cursor: pointer; box-shadow: none;">Copy
+          Logs</button>
+      </div>
+    </div>
+    <div id="logs"></div>
+  </div>
+
+  <script type="module" src="/main.js"></script>
+  <script>
+    // Toggle Debug Panel with 'D' key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'd' && e.ctrlKey) {
+        const panel = document.getElementById('debug-panel');
+        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+      }
+    });
+
+    // Update volume meter to be vertical
+    // The main.js updates width, we need to update height for vertical meter
+    // We'll patch this in main.js or just override the style here via observer?
+    // Let's just update the style in main.js to match the new ID usage or CSS.
+    // Actually, main.js sets `style.width`. Our CSS uses `height`.
+    // We need to update main.js to set height instead of width for the vertical meter.
+  </script>
+</body>
+
+</html>
